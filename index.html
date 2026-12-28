@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Argos</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Argos">
+<meta name="theme-color" content="#0b1120">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0b1120; --panel: #111a2e; --tarjeta: #16213a; --borde: #22304d;
+    --texto: #e6edf3; --tenue: #8b98b0; --acento: #0d9488; --marca: #2dd4bf;
+    --ok: #2ea043; --aviso: #d29922; --rojo: #e5534b; --gris: #6e7681;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--texto);
+    font: 15px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  body { padding: max(12px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom)); }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+  header { display: flex; align-items: center; gap: 10px; margin: 4px 2px 12px; }
+  .ojo { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, var(--bg) 0 22%, var(--marca) 23% 38%, var(--bg) 39% 48%, transparent 49%), var(--bg);
+         border: 2px solid var(--marca); flex: none; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .2px; }
+  header .sub { font-size: 12px; color: var(--marca); }
+  .entorno:empty { display: none; }
+  .entorno { margin-left: auto; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+             background: var(--tarjeta); color: var(--tenue); border: 1px solid var(--borde); }
+  .frescura { font-size: 12px; color: var(--tenue); margin: -6px 2px 12px; display: flex; align-items: center; gap: 6px; }
+  .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+  .frescura.viejo { color: var(--aviso); } .frescura.viejo .punto { background: var(--aviso); }
+  .frescura.muerto { color: var(--rojo); } .frescura.muerto .punto { background: var(--rojo); }
+
+  .caja { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 12px 10px; margin-bottom: 12px; }
+  .caja h2 { margin: 0 0 8px; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; }
+  .caja h2 small { color: var(--tenue); font-weight: 400; font-size: 12px; text-align: right; }
+
+  .salud { display: flex; gap: 0; padding: 0; overflow: hidden; }
+  .salud .barra { width: 6px; flex: none; }
+  .salud .dentro { padding: 10px 12px; }
+  .salud .titulo { font-size: 18px; font-weight: 700; }
+  .salud .detalle { font-size: 13px; color: var(--tenue); margin-top: 2px; }
+
+  .stop { background: var(--rojo); color: #fff; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-weight: 600; font-size: 14px; }
+  .stop.aviso { background: var(--aviso); color: #1b1f24; }
+
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--borde); border-top: 3px solid var(--borde); border-radius: 10px; padding: 8px 8px 6px; min-width: 0; }
+  .kpi .v { font-size: 21px; font-weight: 700; white-space: nowrap; }
+  .kpi .e { font-size: 11px; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .atencion .fila { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--borde); }
+  .atencion .fila:first-of-type { border-top: 0; }
+  .atencion .nom { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .atencion .bola { width: 9px; height: 9px; border-radius: 50%; }
+  .etq { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; color: #fff; justify-self: start; }
+  .atencion .t { font-size: 14px; font-weight: 700; text-align: right; }
+  .atencion .det { grid-column: 1 / -1; font-size: 12px; color: var(--tenue); }
+  .todo-ok { color: var(--ok); font-weight: 600; padding: 4px 0; }
+
+  .mapa { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+  .celda { border-radius: 7px; padding: 6px 2px 5px; text-align: center; border: 1px solid transparent; min-width: 0; }
+  .celda .n { font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .celda .t { font-size: 11px; opacity: .9; }
+
+  .lista .fila { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 14px; }
+  .lista .fila b { white-space: nowrap; }
+
+  .ws { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 14px; align-items: center; font-size: 14px; }
+  .ws .cab { font-size: 11px; color: var(--tenue); font-weight: 700; }
+  .ws .g { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .ws .b { width: 12px; height: 12px; border-radius: 50%; }
+
+  .vacio { text-align: center; color: var(--tenue); padding: 60px 20px; }
+  .entorno:empty + .ajustes { margin-left: auto; }
+  .logo { width: 38px; height: 38px; border-radius: 9px; flex: none; }
+  .ajustes { margin-left: 8px; background: none; border: 1px solid var(--borde); color: var(--tenue); border-radius: 8px;
+             width: 34px; height: 30px; font-size: 16px; }
+  .config { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; margin-top: 8px; }
+  .config h2 { margin: 0 0 6px; font-size: 17px; }
+  .config p { color: var(--tenue); font-size: 13px; margin: 0 0 14px; }
+  .config label { display: block; font-size: 13px; margin: 10px 0 4px; }
+  .config input { width: 100%; background: var(--bg); color: var(--texto); border: 1px solid var(--borde); border-radius: 8px;
+                  padding: 10px; font-size: 15px; }
+  .config .botones { display: flex; gap: 8px; margin-top: 16px; }
+  .config button { flex: 1; border: 0; border-radius: 8px; padding: 11px; font-size: 15px; font-weight: 600; }
+  .config .si { background: var(--acento); color: #fff; } .config .no { background: var(--tarjeta); color: var(--texto); }
+  .config .error { color: var(--rojo); font-size: 13px; margin-top: 10px; min-height: 1em; }
+  footer { text-align: center; font-size: 11px; color: var(--gris); margin-top: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="icon-192.png" alt="">
+  <div><h1>Argos</h1><div class="sub">vigila PAX y VALDEL · solo lectura</div></div>
+  <span class="entorno" id="entorno"></span>
+  <button class="ajustes" id="btn-ajustes" aria-label="Ajustes">⚙</button>
+</header>
+<div class="frescura" id="frescura"><span class="punto"></span><span id="frescura-txt">Cargando…</span></div>
+<main id="contenido"></main>
+<footer id="pie"></footer>
+
+<script>
+  let ESTADO = null;
+  const CFG_KEY = 'argos-movil';
+  let ERROR = '';
+  function leerCfg() { try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch (e) { return null; } }
+  function guardarCfg(c) { try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); return true; } catch (e) { return false; } }
+  const COL = { ok: 'var(--ok)', aviso: 'var(--aviso)', rojo: 'var(--rojo)', error: 'var(--rojo)', gris: 'var(--gris)' };
+  const col = c => COL[c] || c || 'var(--gris)';
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function hace(seg) {
+    if (seg < 60) return Math.max(0, Math.round(seg)) + ' s';
+    if (seg < 3600) return Math.round(seg / 60) + ' min';
+    return Math.floor(seg / 3600) + ' h ' + Math.round((seg % 3600) / 60) + ' min';
+  }
+
+  function pintarFrescura() {
+    const f = document.getElementById('frescura'), t = document.getElementById('frescura-txt');
+    if (!ESTADO) { f.className = 'frescura muerto'; t.textContent = 'Todavía no hay datos de Argos'; return; }
+    const seg = (Date.now() - new Date(ESTADO.recibido || ESTADO.generado).getTime()) / 1000;
+    const intervalo = ESTADO.intervalo || 30;
+    f.className = 'frescura' + (seg > 10 * 60 ? ' muerto' : seg > intervalo * 3 ? ' viejo' : '');
+    const hora = new Date(ESTADO.recibido || ESTADO.generado).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    t.textContent = (seg > 10 * 60 ? 'Sin datos nuevos desde las ' : 'Actualizado a las ') + hora + ' · hace ' + hace(seg);
+  }
+
+  function caja(titulo, sub, cuerpo, clase) {
+    return '<section class="caja ' + (clase || '') + '"><h2>' + esc(titulo) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</h2>' + cuerpo + '</section>';
+  }
+
+  function pintar() {
+    const c = document.getElementById('contenido');
+    pintarFrescura();
+    if (!ESTADO) {
+      c.innerHTML = '<div class="vacio">' + (ERROR ? 'No se pueden leer los datos.<br><br>Pulsa ⚙ para revisar la URL y la clave de lectura.' :
+        'Argos todavía no ha enviado ningún estado.<br><br>Comprueba que Argos está abierto en tu PC con "Argos Móvil" activado.') + '</div>';
+      return;
+    }
+    const E = ESTADO;
+    document.getElementById('entorno').textContent = E.entorno || '';
+    document.getElementById('pie').textContent = 'Argos ' + (E.version || '') + ' · se refresca solo cada 15 s';
+    let h = '';
+
+    // STOP activos (como el aviso rojo de Argos)
+    (E.stop || []).filter(s => s.activo).forEach(s => {
+      h += '<div class="stop ' + (s.nivel === 'aviso' ? 'aviso' : '') + '">⛔ ' + esc(s.nombre) + ' ACTIVO' +
+           (s.desde ? ' desde las ' + esc(s.desde) : '') + (s.mensaje ? ' — ' + esc(s.mensaje) : '') + '</div>';
+    });
+
+    // estado general
+    if (E.salud) {
+      h += '<section class="caja salud"><div class="barra" style="background:' + col(E.salud.nivel) + '"></div><div class="dentro">' +
+           '<div class="titulo">' + esc(E.salud.titulo) + '</div>' +
+           (E.salud.detalle ? '<div class="detalle">' + esc(E.salud.detalle) + '</div>' : '') + '</div></section>';
+    }
+
+    // cifras
+    if ((E.kpis || []).length) {
+      h += '<div class="kpis">' + E.kpis.map(k =>
+        '<div class="kpi" style="border-top-color:' + col(k.color) + '"><div class="v" style="color:' + ((k.resaltar === undefined ? k.color && k.color !== 'ok' : k.resaltar) ? col(k.color) : 'var(--texto)') + '">' +
+        esc(k.valor) + '</div><div class="e">' + esc(k.etiqueta) + '</div></div>').join('') + '</div>';
+    }
+
+    // requieren atención
+    const at = E.atencion || [];
+    h += caja('Requieren atención', at.length ? at.length + ' máquina' + (at.length > 1 ? 's' : '') : '',
+      '<div class="atencion">' + (at.length ? at.map(a =>
+        '<div class="fila"><span class="nom"><span class="bola" style="background:' + col(a.color) + '"></span>' + esc(a.maquina) + '</span>' +
+        '<span class="etq" style="background:' + col(a.color) + (a.color === '#d29922' ? ';color:#1b1f24' : '') + '">' + esc(a.estado) + '</span>' +
+        '<span class="t mono" style="color:' + col(a.color) + '">' + esc(a.tiempo || '') + '</span>' +
+        (a.detalle ? '<span class="det">' + esc(a.detalle) + '</span>' : '') + '</div>').join('')
+        : '<div class="todo-ok">✓ Todas las máquinas avanzan con normalidad</div>') +
+      (E.atencion_mas ? '<div class="det" style="color:var(--tenue);font-size:12px;padding-top:6px">… y ' + E.atencion_mas + ' más</div>' : '') + '</div>');
+
+    // mapas por familia
+    (E.grupos || []).forEach(g => {
+      h += caja(g.nombre, g.resumen, '<div class="mapa">' + (g.maquinas || []).map(m =>
+        '<div class="celda" style="background:' + (m.fondo || 'var(--tarjeta)') + ';color:' + (m.texto || col(m.color)) +
+        ';border-color:' + col(m.color) + '"><div class="n">' + esc(m.n) + '</div><div class="t mono">' + esc(m.t || '–') + '</div></div>').join('') + '</div>');
+    });
+
+    // servicios WS
+    if ((E.servicios || []).length) {
+      const granjas = E.servicios[0].granjas.map(x => x.g);
+      let w = '<div class="ws"><span class="cab"></span>' + granjas.map(g => '<span class="cab">' + esc(g) + '</span>').join('');
+      E.servicios.forEach(s => {
+        w += '<span>' + esc(s.servicio) + '</span>' + s.granjas.map(x =>
+          '<span class="g"><span class="b" style="background:' + col(x.estado === 'error' ? 'rojo' : x.estado) + '"></span>' +
+          '<span class="mono">' + esc(x.hora || '—') + '</span></span>').join('');
+      });
+      h += caja('Servicios WS', '', w + '</div>');
+    }
+
+    // listas: EVF, STOP, comprobaciones, tareas
+    const lista = (titulo, filas) => !filas || !filas.length ? '' : caja(titulo, '', '<div class="lista">' + filas.map(f =>
+      '<div class="fila"><span>' + esc(f.nombre) + '</span><b style="color:' + (f.color ? col(f.color) : 'var(--tenue)') + '">' + esc(f.valor) + '</b></div>').join('') + '</div>');
+    h += lista('Encargos EVF', E.evf);
+    h += lista('STOP', (E.stop || []).map(s => ({ nombre: s.nombre, valor: s.activo === null ? 'no se puede comprobar' : s.activo ? 'ACTIVO' : 'no activo',
+                                                  color: s.activo === null ? 'aviso' : s.activo ? (s.nivel === 'aviso' ? 'aviso' : 'rojo') : 'ok' }))
+                     .concat(E.tareas_stop != null ? [{ nombre: 'Tareas con STOP (30 días)', valor: E.tareas_stop, color: E.tareas_stop ? 'aviso' : 'ok' }] : []));
+    h += lista('Comprobaciones', E.comprobaciones);
+    h += lista('Tareas activas', E.tareas);
+    c.innerHTML = h;
+  }
+
+  async function pedirEstado(cfg) {
+    const url = cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(cfg.clave) + '&t=' + Date.now();
+    const r = await fetch(url, { cache: 'no-store', redirect: 'follow' });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'respuesta no válida');
+    return j.estado;
+  }
+
+  let enCurso = false;
+  async function refrescar() {
+    const cfg = leerCfg();
+    if (!cfg) { mostrarConfig(); return; }
+    if (enCurso || document.getElementById('form-config')) return;
+    enCurso = true;
+    try { ESTADO = await pedirEstado(cfg); ERROR = ''; }
+    catch (e) { ERROR = String(e.message || e); }
+    finally { enCurso = false; }
+    pintar();
+    if (ERROR) {
+      const t = document.getElementById('frescura-txt'), f = document.getElementById('frescura');
+      f.className = 'frescura muerto';
+      t.textContent = (ESTADO ? 'No se puede actualizar (' : 'No se pueden leer los datos (') + ERROR + ')';
+    }
+  }
+
+  function mostrarConfig(mensaje) {
+    const cfg = leerCfg() || { url: '', clave: '' };
+    document.getElementById('frescura').className = 'frescura';
+    document.getElementById('frescura-txt').textContent = 'Configuración';
+    document.getElementById('contenido').innerHTML =
+      '<form class="config" id="form-config" autocomplete="off">' +
+      '<h2>Conectar con Argos</h2>' +
+      '<p>Se guarda solo en este iPhone. Los dos datos salen de tu programa de Google (script.google.com).</p>' +
+      '<label for="c-url">URL de la implementación "Argos (envio)"</label>' +
+      '<input id="c-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(cfg.url) + '" autocapitalize="off" autocorrect="off" spellcheck="false">' +
+      '<label for="c-clave">Clave de lectura</label>' +
+      '<input id="c-clave" type="password" placeholder="La CLAVE DE LECTURA del registro de instalar" value="' + esc(cfg.clave) + '" autocapitalize="off" autocorrect="off" spellcheck="false">' +
+      '<div class="error" id="c-error">' + esc(mensaje || '') + '</div>' +
+      '<div class="botones">' + (leerCfg() ? '<button type="button" class="no" id="c-cancelar">Cancelar</button>' : '') +
+      '<button type="submit" class="si" id="c-guardar">Conectar</button></div>' +
+      (leerCfg() ? '<div class="botones"><button type="button" class="no" id="c-olvidar">Olvidar en este iPhone</button></div>' : '') +
+      '</form>';
+    const f = document.getElementById('form-config');
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const nueva = { url: document.getElementById('c-url').value.trim(), clave: document.getElementById('c-clave').value.trim() };
+      const err = document.getElementById('c-error');
+      if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(nueva.url)) { err.textContent = 'La URL tiene que empezar por https://script.google.com/ y terminar en /exec'; return; }
+      if (!nueva.clave) { err.textContent = 'Falta la clave de lectura'; return; }
+      document.getElementById('c-guardar').textContent = 'Comprobando…';
+      try {
+        ESTADO = await pedirEstado(nueva);
+      } catch (e) {
+        document.getElementById('c-guardar').textContent = 'Conectar';
+        err.textContent = 'No se ha podido conectar: ' + (e.message || e);
+        return;
+      }
+      if (!guardarCfg(nueva)) { err.textContent = 'Este iPhone no deja guardar los datos (¿modo privado?)'; return; }
+      ERROR = ''; pintar();
+    });
+    const c = document.getElementById('c-cancelar'); if (c) c.onclick = () => { pintar(); refrescar(); };
+    const o = document.getElementById('c-olvidar'); if (o) o.onclick = () => { try { localStorage.removeItem(CFG_KEY); } catch (e) {} ESTADO = null; mostrarConfig(); };
+  }
+
+  document.getElementById('btn-ajustes').onclick = () => mostrarConfig();
+  if (leerCfg()) { pintar(); refrescar(); } else { mostrarConfig(); }
+  setInterval(refrescar, 15000);
+  setInterval(() => { if (!document.getElementById('form-config') && !ERROR) pintarFrescura(); }, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescar(); });
+</script>
+</body>
+</html>
