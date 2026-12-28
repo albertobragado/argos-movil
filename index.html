@@ -113,6 +113,16 @@
   let ERROR = '';
   function leerCfg() { try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch (e) { return null; } }
   function guardarCfg(c) { try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); return true; } catch (e) { return false; } }
+  // Lo que se va escribiendo en la configuracion: el iPhone puede cerrar la pagina al cambiar de app
+  // (para copiar la URL o la clave) y al volver se recupera.
+  const BORRADOR_KEY = 'argos-movil-borrador';
+  function leerBorrador() { try { return JSON.parse(localStorage.getItem(BORRADOR_KEY) || 'null'); } catch (e) { return null; } }
+  function guardarBorrador() {
+    const u = document.getElementById('c-url'), k = document.getElementById('c-clave');
+    if (!u || !k) return;
+    try { localStorage.setItem(BORRADOR_KEY, JSON.stringify({ url: u.value, clave: k.value })); } catch (e) {}
+  }
+  function borrarBorrador() { try { localStorage.removeItem(BORRADOR_KEY); } catch (e) {} }
   const COL = { ok: 'var(--ok)', aviso: 'var(--aviso)', rojo: 'var(--rojo)', error: 'var(--rojo)', gris: 'var(--gris)' };
   const col = c => COL[c] || c || 'var(--gris)';
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -238,7 +248,7 @@
   }
 
   function mostrarConfig(mensaje) {
-    const cfg = leerCfg() || { url: '', clave: '' };
+    const cfg = leerBorrador() || leerCfg() || { url: '', clave: '' };
     document.getElementById('frescura').className = 'frescura';
     document.getElementById('frescura-txt').textContent = 'Configuración';
     document.getElementById('contenido').innerHTML =
@@ -255,6 +265,9 @@
       (leerCfg() ? '<div class="botones"><button type="button" class="no" id="c-olvidar">Olvidar en este iPhone</button></div>' : '') +
       '</form>';
     const f = document.getElementById('form-config');
+    f.addEventListener('input', guardarBorrador);
+    document.addEventListener('visibilitychange', guardarBorrador);
+    window.addEventListener('pagehide', guardarBorrador);
     f.addEventListener('submit', async ev => {
       ev.preventDefault();
       const nueva = { url: document.getElementById('c-url').value.trim(), clave: document.getElementById('c-clave').value.trim() };
@@ -270,14 +283,15 @@
         return;
       }
       if (!guardarCfg(nueva)) { err.textContent = 'Este iPhone no deja guardar los datos (¿modo privado?)'; return; }
+      borrarBorrador();
       ERROR = ''; pintar();
     });
-    const c = document.getElementById('c-cancelar'); if (c) c.onclick = () => { pintar(); refrescar(); };
-    const o = document.getElementById('c-olvidar'); if (o) o.onclick = () => { try { localStorage.removeItem(CFG_KEY); } catch (e) {} ESTADO = null; mostrarConfig(); };
+    const c = document.getElementById('c-cancelar'); if (c) c.onclick = () => { borrarBorrador(); pintar(); refrescar(); };
+    const o = document.getElementById('c-olvidar'); if (o) o.onclick = () => { try { localStorage.removeItem(CFG_KEY); } catch (e) {} borrarBorrador(); ESTADO = null; mostrarConfig(); };
   }
 
   document.getElementById('btn-ajustes').onclick = () => mostrarConfig();
-  if (leerCfg()) { pintar(); refrescar(); } else { mostrarConfig(); }
+  if (leerCfg() && !leerBorrador()) { pintar(); refrescar(); } else { mostrarConfig(); }
   setInterval(refrescar, 15000);
   setInterval(() => { if (!document.getElementById('form-config') && !ERROR) pintarFrescura(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescar(); });
