@@ -29,9 +29,10 @@
   .ojo { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, var(--bg) 0 22%, var(--marca) 23% 38%, var(--bg) 39% 48%, transparent 49%), var(--bg);
          border: 2px solid var(--marca); flex: none; }
   header h1 { margin: 0; font-size: 22px; letter-spacing: .2px; }
-  header .sub { font-size: 12px; color: var(--marca); }
+  header .sub { font-size: 12px; color: var(--marca); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .titulo { flex: 1; min-width: 0; }
   .entorno:empty { display: none; }
-  .entorno { margin-left: auto; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+  .entorno { flex: none; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
              background: var(--tarjeta); color: var(--tenue); border: 1px solid var(--borde); }
   .frescura { font-size: 12px; color: var(--tenue); margin: -6px 2px 12px; display: flex; align-items: center; gap: 6px; }
   .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
@@ -81,8 +82,8 @@
   .vacio { text-align: center; color: var(--tenue); padding: 60px 20px; }
   .entorno:empty + .ajustes { margin-left: auto; }
   .logo { width: 38px; height: 38px; border-radius: 9px; flex: none; }
-  .ajustes { margin-left: 8px; background: none; border: 1px solid var(--borde); color: var(--tenue); border-radius: 8px;
-             width: 34px; height: 30px; font-size: 16px; }
+  .ajustes { margin-left: 6px; background: none; border: 1px solid var(--borde); color: var(--tenue); border-radius: 8px;
+             width: 32px; height: 30px; font-size: 15px; padding: 0; flex: none; }
   .config { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; margin-top: 8px; }
   .config h2 { margin: 0 0 6px; font-size: 17px; }
   .config p { color: var(--tenue); font-size: 13px; margin: 0 0 14px; }
@@ -139,6 +140,20 @@
   .instalar { background: var(--panel); border: 1px solid var(--acento); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
               font-size: 14px; display: flex; gap: 10px; align-items: center; }
   .instalar span { flex: 1; } .instalar button { border: 0; border-radius: 7px; padding: 7px 10px; font-size: 14px; font-weight: 600; }
+  .horario { background: #14203a; border: 1px solid var(--borde); color: var(--tenue); border-radius: 10px; padding: 8px 12px;
+             margin-bottom: 12px; font-size: 13px; }
+  .semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; align-items: end; height: 96px; margin: 4px 0 6px; }
+  .semana .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; }
+  .semana .barra { width: 70%; background: var(--acento); border-radius: 3px 3px 0 0; min-height: 2px; }
+  .semana .dia { font-size: 10px; color: var(--tenue); }
+  .semana .num { font-size: 10px; color: var(--texto); }
+  .tabla-sem { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+  .tabla-sem td, .tabla-sem th { padding: 5px 2px; border-top: 1px solid var(--borde); text-align: right; }
+  .tabla-sem th { color: var(--tenue); font-weight: 600; font-size: 11px; } .tabla-sem td:first-child, .tabla-sem th:first-child { text-align: left; }
+  #hoja input.buscar { width: 100%; background: var(--bg); color: var(--texto); border: 1px solid var(--borde); border-radius: 8px;
+                 padding: 11px; font-size: 16px; margin-top: 10px; }
+  #hoja .resultado { display: flex; justify-content: space-between; padding: 10px 2px; border-top: 1px solid var(--borde); font-size: 15px; cursor: pointer; }
+  .ws .s { cursor: pointer; }
   .instalar .si { background: var(--acento); color: #fff; } .instalar .no { background: none; color: var(--tenue); padding: 7px 4px; }
   footer { text-align: center; font-size: 11px; color: var(--gris); margin-top: 6px; }
 </style>
@@ -146,8 +161,9 @@
 <body>
 <header>
   <img class="logo" src="icon-192.png" alt="">
-  <div><h1>Argos</h1><div class="sub">vigila PAX y VALDEL · solo lectura</div></div>
+  <div class="titulo"><h1>Argos</h1><div class="sub">PAX · VALDEL</div></div>
   <span class="entorno" id="entorno"></span>
+  <button class="ajustes" id="btn-buscar" aria-label="Buscar máquina">🔍</button>
   <button class="ajustes" id="btn-silencio" aria-label="Silenciar avisos">🔔</button>
   <button class="ajustes" id="btn-ajustes" aria-label="Ajustes">⚙</button>
 </header>
@@ -157,7 +173,7 @@
 <div id="hoja"><div class="panel" id="hoja-panel"></div></div>
 
 <script>
-  let ESTADO = null, HIST = [], INC = [], SIL = null, REGLAS = {}, VIG = {};
+  let ESTADO = null, HIST = [], INC = [], SIL = null, REGLAS = {}, VIG = {}, DIAS = {}, PERMISO = 'control', HORARIO = null;
   let SOLO_PROBLEMAS = false;
   try { SOLO_PROBLEMAS = localStorage.getItem('argos-movil-solo') === '1'; } catch (e) {}
   const CFG_KEY = 'argos-movil';
@@ -198,6 +214,75 @@
     t.textContent = (seg > 10 * 60 ? 'Sin datos nuevos desde las ' : 'Actualizado a las ') + hora + ' · hace ' + hace(seg);
   }
 
+  // Contadores en vivo: cada segundo se suma lo que ha pasado desde que Argos mando el estado
+  function corto(seg) { seg = Math.max(0, Math.floor(seg)); if (seg < 60) return seg + 's'; const m = Math.floor(seg / 60);
+    if (m < 60) return m + 'm'; const h = Math.floor(m / 60); if (h < 24) return h + 'h' + String(m % 60).padStart(2, '0') + 'm';
+    return Math.floor(h / 24) + 'd' + (h % 24) + 'h'; }
+  function largo(seg) { seg = Math.max(0, Math.floor(seg)); const h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60), x = seg % 60;
+    return [h, m, x].map(v => String(v).padStart(2, '0')).join(':'); }
+  function segDe(nombre) { let r = null; (ESTADO && ESTADO.grupos || []).forEach(g => (g.maquinas || []).forEach(m => { if (m.n === nombre) r = m.seg; })); return r; }
+  function contadores() {
+    if (!ESTADO) return;
+    const extra = (Date.now() - new Date(ESTADO.generado || ESTADO.recibido).getTime()) / 1000;
+    if (extra > 15 * 60) return;                                   // datos viejos: no se inventa nada
+    document.querySelectorAll('[data-seg]').forEach(el => {
+      const v = +el.getAttribute('data-seg') + extra;
+      el.textContent = el.getAttribute('data-fmt') === 'corto' ? corto(v) : largo(v);
+    });
+  }
+  setInterval(contadores, 1000);
+
+  function fechaCorta(txt) {                                       // '2027-01-11 07:45' -> 'lunes 11 a las 07:45'
+    const [d, h] = txt.split(' '), f = new Date(d + 'T12:00:00');
+    return ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][f.getDay()] + ' ' + f.getDate() + ' a las ' + h;
+  }
+
+  function semana(dias) {
+    const claves = Object.keys(dias).sort().slice(-7);
+    const max = Math.max(1, ...claves.map(k => dias[k].tareas || 0));
+    const nombre = k => ['D', 'L', 'M', 'X', 'J', 'V', 'S'][new Date(k + 'T12:00:00').getDay()] + ' ' + (+k.slice(8));
+    const barras = '<div class="semana">' + claves.map(k => '<div class="col"><span class="num">' + (dias[k].tareas ? (dias[k].tareas / 1000).toFixed(1) + 'k' : '') +
+      '</span><div class="barra" style="height:' + Math.round((dias[k].tareas || 0) / max * 70) + 'px"></div><span class="dia">' + nombre(k) + '</span></div>').join('') + '</div>';
+    const tabla = '<table class="tabla-sem"><tr><th>Día</th><th>Tareas</th><th>Incidencias</th><th>Media hasta resolver</th></tr>' +
+      claves.slice().reverse().map(k => { const d = dias[k]; return '<tr><td>' + nombre(k) + '</td><td>' + (d.tareas || 0).toLocaleString('es-ES') +
+        '</td><td>' + (d.incidencias || 0) + '</td><td>' + (d.resueltas ? durTexto(d.minutos / d.resueltas * 60000) : '–') + '</td></tr>'; }).join('') + '</table>';
+    return barras + '<div class="leyenda"><span><i style="background:#0d9488"></i>Tareas hechas por día</span></div>' + tabla;
+  }
+
+  function detalleEVF(i) {
+    const c = (ESTADO.evf || [])[i]; if (!c) return;
+    abrirHoja('<h3>' + esc(c.nombre) + ' <span class="etq" style="background:' + col(c.color || 'gris') + '">' + esc(c.valor) + '</span></h3>' +
+      (c.error ? '<div class="sub" style="margin-top:6px;color:var(--aviso)">' + esc(c.error) + '</div>' : '') +
+      ((c.ficheros || []).length ? '<div class="seccion">Los más antiguos</div>' + c.ficheros.map(f =>
+        '<div class="ficha"><b>' + esc(f[0]) + '</b><div><span>Desde:</span> ' + esc(f[1]) + ' · <span>lleva</span> ' + esc(f[2]) + '</div></div>').join('') : '') +
+      ((+String(c.valor).replace(/\./g, '')) > (c.ficheros || []).length ? '<div class="nota">Se ven los ' + c.ficheros.length + ' más antiguos. El resto, en Argos.</div>' : ''));
+  }
+
+  function detalleServicio(nombre) {
+    const sv = (ESTADO.servicios || []).find(x => x.servicio === nombre); if (!sv) return;
+    const txt = { ok: 'Verde: log escrito hace menos de 5 min', aviso: 'Ámbar: más de 5 min sin escribirse', error: 'Rojo: no hay log de hoy' };
+    abrirHoja('<h3>Servicio WS ' + esc(nombre) + '</h3>' + sv.granjas.map(g => {
+      const inc = INC.filter(x => x.c === 'WS:' + nombre + ':' + g.g && !x.f)[0];
+      return '<div class="ficha"><b><span class="b" style="display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;background:' +
+        col(g.estado === 'error' ? 'rojo' : g.estado) + '"></span>' + esc(g.g) + '</b><div>' + esc(txt[g.estado] || g.estado) + '</div>' +
+        '<div><span>Último log:</span> ' + esc(g.hora || '—') + '</div>' +
+        (inc ? '<div><span>En rojo desde:</span> ' + horaCorta(inc.i) + ' (' + durTexto(Date.now() - inc.i) + ')</div>' : '') + '</div>';
+    }).join(''));
+  }
+
+  function buscar() {
+    abrirHoja('<h3>🔍 Buscar máquina</h3><input class="buscar" id="q" inputmode="search" placeholder="Por ejemplo 13 o VALDEL2" autocomplete="off"><div id="res"></div>');
+    const q = document.getElementById('q'), res = document.getElementById('res');
+    const todas = []; (ESTADO && ESTADO.grupos || []).forEach(g => (g.maquinas || []).forEach(m => todas.push(m)));
+    const mostrar = () => {
+      const t = q.value.trim().toUpperCase();
+      const lista = t ? todas.filter(m => m.n.toUpperCase().includes(t) || (m.id || '').toUpperCase().includes(t)) : [];
+      res.innerHTML = lista.slice(0, 15).map(m => '<div class="resultado" data-maq="' + esc(m.n) + '"><b>' + esc(m.n) + '</b><span style="color:' + col(m.pillc || m.color) + '">' +
+        esc(m.pill || '') + ' · ' + esc(m.t || '') + '</span></div>').join('') + (t && !lista.length ? '<div class="nota">Ninguna máquina con "' + esc(q.value) + '"</div>' : '');
+    };
+    q.addEventListener('input', mostrar); setTimeout(() => q.focus(), 50);
+  }
+
   function horaCorta(ms) { return new Date(ms).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); }
   function durTexto(ms) { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
 
@@ -214,7 +299,15 @@
     }
     hist.forEach(x => { const k = Math.floor((x.t - inicio) / 3600000);
       if (k >= 0 && k < H) horas[k].prob = Math.max(horas[k].prob || 0, (x.p || 0) + (x.e || 0)); });
-    const W = 340, Ht = 130, abajo = 18, maxT = Math.max(1, ...horas.map(x => x.tareas)), maxP = Math.max(3, ...horas.map(x => x.prob || 0));
+    // ayer a las mismas horas (si hay historial de hace 24 h)
+    const ayer = horas.map(() => null);
+    for (let i = 1; i < hist.length; i++) {
+      const a = hist[i - 1], b = hist[i], tt = b.t + 86400000;
+      if (tt < inicio || a.h == null || b.h == null) continue;
+      const k = Math.floor((tt - inicio) / 3600000);
+      if (k >= 0 && k < H && b.t < ahora - 86400000 + 3600000) ayer[k] = (ayer[k] || 0) + (b.h >= a.h ? b.h - a.h : b.h);
+    }
+    const W = 340, Ht = 130, abajo = 18, maxT = Math.max(1, ...horas.map(x => x.tareas), ...ayer.map(x => x || 0)), maxP = Math.max(3, ...horas.map(x => x.prob || 0));
     const ancho = W / H, alto = Ht - abajo - 8;
     let svg = '<svg viewBox="0 0 ' + W + ' ' + Ht + '" role="img" aria-label="Tareas por hora">';
     horas.forEach((x, i) => {
@@ -223,6 +316,8 @@
              horaCorta(x.t) + ': ' + x.tareas + ' tareas</title></rect>';
       if (i % 2 === (H - 1) % 2) svg += '<text x="' + (xx + (ancho - 6) / 2) + '" y="' + (Ht - 4) + '" font-size="9" fill="#8b9ab4" text-anchor="middle">' + new Date(x.t).getHours() + 'h</text>';
     });
+    const pa = ayer.map((v, i) => v == null ? null : [i * ancho + ancho / 2, Ht - abajo - Math.round(v / maxT * alto)]).filter(Boolean);
+    if (pa.length > 1) svg += '<polyline points="' + pa.map(p => p.join(',')).join(' ') + '" fill="none" stroke="#8b9ab4" stroke-width="1.5" stroke-dasharray="4 3"/>';
     const pts = horas.map((x, i) => x.prob == null ? null : [i * ancho + ancho / 2, Ht - abajo - Math.round(x.prob / maxP * alto)]).filter(Boolean);
     if (pts.length) {
       svg += '<polyline points="' + pts.map(p => p.join(',')).join(' ') + '" fill="none" stroke="#e5534b" stroke-width="2" stroke-linejoin="round"/>';
@@ -231,7 +326,8 @@
     svg += '</svg>';
     const total = horas.reduce((s, x) => s + x.tareas, 0);
     return '<div class="grafico">' + svg + '<div class="leyenda"><span><i style="background:#0d9488"></i>Tareas por hora (' +
-      total.toLocaleString('es-ES') + ' en 12 h)</span><span><i style="background:#e5534b"></i>Máquinas paradas o con error (máx. ' +
+      total.toLocaleString('es-ES') + ' en 12 h)</span>' + (ayer.some(v => v != null) ? '<span><i style="background:#8b9ab4"></i>Ayer a la misma hora (' +
+      ayer.reduce((s, v) => s + (v || 0), 0).toLocaleString('es-ES') + ')</span>' : '') + '<span><i style="background:#e5534b"></i>Máquinas paradas o con error (máx. ' +
       Math.max(0, ...horas.map(x => x.prob || 0)) + ')</span></div></div>';
   }
 
@@ -274,11 +370,11 @@
     if (!m) return;
     const color = m.pillc || col(m.color);
     abrirHoja('<h3>' + esc(m.n) + ' <span class="etq" style="background:' + color + (m.pill && m.pill.indexOf('MIN') > 0 && color === '#d29922' ? ';color:#1b1f24' : '') + '">' + esc(m.pill || '') + '</span></h3>' +
-      '<div class="t mono" style="color:' + color + '">' + esc(m.tiempo || '') + '</div>' +
+      '<div class="t mono" style="color:' + color + '"' + (m.seg != null ? ' data-seg="' + m.seg + '" data-fmt="largo"' : '') + '>' + esc(m.tiempo || '') + '</div>' +
       '<div class="sub">' + esc(m.sub || '') + ' · ' + esc(g || '') + (m.id && m.id !== m.n ? ' · ' + esc(m.id) : '') + '</div>' +
       (m.det || []).map(l => '<div class="lin">' + esc(l) + '</div>').join('') +
       (!(m.det || []).length ? '<div class="lin" style="color:var(--tenue)">Sin más detalle</div>' : '') +
-      opcionesMaquina(m));
+      (PERMISO === 'control' ? opcionesMaquina(m) : ''));
   }
 
   function opcionesMaquina(m) {
@@ -333,7 +429,12 @@
   document.addEventListener('click', ev => {
     const t = ev.target;
     const maq = t.closest('[data-maq]'); if (maq) { detalleMaquina(maq.getAttribute('data-maq')); return; }
-    const toca = t.closest('[data-toca]'); if (toca) { const v = toca.getAttribute('data-toca'); if (v.indexOf('comp:') === 0) detalleComprobacion(+v.slice(5)); return; }
+    const toca = t.closest('[data-toca]');
+    if (toca) { const v = toca.getAttribute('data-toca');
+      if (v.indexOf('comp:') === 0) detalleComprobacion(+v.slice(5));
+      else if (v.indexOf('evf:') === 0) detalleEVF(+v.slice(4));
+      else if (v.indexOf('ws:') === 0) detalleServicio(v.slice(3));
+      return; }
     const regla = t.closest('[data-regla]');
     if (regla) { const nombre = document.querySelector('#hoja h3').firstChild.textContent.trim();
       accionMaquina({ accion: 'regla', maquina: regla.getAttribute('data-regla'), modo: regla.getAttribute('data-modo'), minutos: regla.getAttribute('data-min') || '' }, nombre); return; }
@@ -354,6 +455,10 @@
   }
 
   function pintar() {
+    pintarSolo();
+    contadores();
+  }
+  function pintarSolo() {
     const c = document.getElementById('contenido');
     pintarFrescura();
     if (!ESTADO) {
@@ -365,10 +470,15 @@
     const SP = SOLO_PROBLEMAS;
     const esOk = c => !c || c === 'ok' || c === '#2ea043' || c === '#7ee2a0';
     document.getElementById('entorno').textContent = E.entorno || '';
-    document.getElementById('btn-silencio').textContent = SIL && SIL > Date.now() ? '🔕' : '🔔';
+    const bs = document.getElementById('btn-silencio');
+    bs.textContent = SIL && SIL > Date.now() ? '🔕' : '🔔'; bs.style.display = PERMISO === 'control' ? '' : 'none';
     document.getElementById('pie').textContent = 'Argos ' + (E.version || '') + ' · se refresca solo cada 15 s';
     let h = avisoInstalar() + '<div class="chips"><button class="chip' + (SP ? '' : ' on') + '" data-solo="0">Todo</button>' +
             '<button class="chip' + (SP ? ' on' : '') + '" data-solo="1">Solo problemas</button></div>';
+    if (HORARIO && HORARIO.en_horario === false) {
+      h += '<div class="horario">🌙 Fuera de horario: los avisos de Chat están en pausa' + (HORARIO.proximo ? ' hasta el ' + fechaCorta(HORARIO.proximo) : '') +
+           '. Lo que pase irá en el resumen.</div>';
+    }
     if (SIL && SIL > Date.now()) {
       h += '<div class="silencio"><span>🔕 Avisos silenciados hasta las ' + horaCorta(SIL) + '</span>' +
            '<button data-accion="reactivar">Reactivar</button></div>';
@@ -400,13 +510,14 @@
       '<div class="atencion">' + (at.length ? at.map(a =>
         '<div class="fila" data-maq="' + esc(a.maquina) + '"><span class="nom"><span class="bola" style="background:' + col(a.color) + '"></span>' + esc(a.maquina) + '</span>' +
         '<span class="etq" style="background:' + col(a.color) + (a.color === '#d29922' ? ';color:#1b1f24' : '') + '">' + esc(a.estado) + '</span>' +
-        '<span class="t mono" style="color:' + col(a.color) + '">' + esc(a.tiempo || '') + '</span>' +
+        '<span class="t mono" style="color:' + col(a.color) + '"' + (segDe(a.maquina) != null ? ' data-seg="' + segDe(a.maquina) + '" data-fmt="largo"' : '') + '>' + esc(a.tiempo || '') + '</span>' +
         (a.detalle ? '<span class="det">' + esc(a.detalle) + '</span>' : '') + '</div>').join('')
         : '<div class="todo-ok">✓ Todas las máquinas avanzan con normalidad</div>') +
       (E.atencion_mas ? '<div class="det" style="color:var(--tenue);font-size:12px;padding-top:6px">… y ' + E.atencion_mas + ' más</div>' : '') + '</div>');
 
     // grafico de las ultimas horas e incidencias
     if (!SP && HIST.length > 1) h += caja('Últimas 12 horas', 'tareas por hora', grafico(HIST));
+    if (!SP && Object.keys(DIAS).length) h += caja('Última semana', '', semana(DIAS));
     if (INC.length) h += caja('Incidencias (24 h)', INC.filter(x => !x.f).length ? INC.filter(x => !x.f).length + ' abiertas' : 'todas cerradas', incidencias(INC, SP));
 
     // mapas por familia
@@ -415,7 +526,7 @@
       if (SP && !lista.length) { h += caja(g.nombre, g.resumen, '<div class="todo-ok">✓ Todas avanzan</div>'); return; }
       h += caja(g.nombre, g.resumen, '<div class="mapa">' + lista.map(m =>
         '<div class="celda" data-maq="' + esc(m.n) + '" style="background:' + (m.fondo || 'var(--tarjeta)') + ';color:' + (m.texto || col(m.color)) +
-        ';border-color:' + col(m.color) + '"><div class="n">' + esc(m.n) + '</div><div class="t mono">' + esc(m.t || '–') + '</div></div>').join('') + '</div>');
+        ';border-color:' + col(m.color) + '"><div class="n">' + esc(m.n) + '</div><div class="t mono"' + (m.seg != null ? ' data-seg="' + m.seg + '" data-fmt="corto"' : '') + '>' + esc(m.t || '–') + '</div></div>').join('') + '</div>');
     });
 
     // servicios WS
@@ -425,7 +536,7 @@
       const srv = E.servicios.filter(s => !SP || s.granjas.some(x => x.estado !== 'ok'));
       if (SP && !srv.length) w = '';
       srv.forEach(s => {
-        w += '<span>' + esc(s.servicio) + '</span>' + s.granjas.map(x =>
+        w += '<span class="s" data-toca="ws:' + esc(s.servicio) + '">' + esc(s.servicio) + ' ›</span>' + s.granjas.map(x =>
           '<span class="g"><span class="b" style="background:' + col(x.estado === 'error' ? 'rojo' : x.estado) + '"></span>' +
           '<span class="mono">' + esc(x.hora || '—') + '</span></span>').join('');
       });
@@ -435,7 +546,7 @@
     // listas: EVF, STOP, comprobaciones, tareas
     const lista = (titulo, filas) => { filas = (filas || []).filter(f => !SP || !esOk(f.color)); return !filas.length ? '' : caja(titulo, '', '<div class="lista">' + filas.map(f =>
       '<div class="fila' + (f.toca ? ' toca" data-toca="' + esc(f.toca) : '') + '"><span>' + esc(f.nombre) + '</span><b style="color:' + (f.color ? col(f.color) : 'var(--tenue)') + '">' + esc(f.valor) + '</b></div>').join('') + '</div>'); };
-    h += lista('Encargos EVF', E.evf);
+    h += lista('Encargos EVF', (E.evf || []).map((c, i) => Object.assign({}, c, (c.ficheros || []).length || c.error ? { toca: 'evf:' + i } : {})));
     h += lista('STOP', (E.stop || []).map(s => ({ nombre: s.nombre, valor: s.activo === null ? 'no se puede comprobar' : s.activo ? 'ACTIVO' : 'no activo',
                                                   color: s.activo === null ? 'aviso' : s.activo ? (s.nivel === 'aviso' ? 'aviso' : 'rojo') : 'ok' }))
                      .concat(E.tareas_stop != null ? [{ nombre: 'Tareas con STOP (30 días)', valor: E.tareas_stop, color: E.tareas_stop ? 'aviso' : 'ok' }] : []));
@@ -451,7 +562,8 @@
     const j = await r.json();
     if (!j.ok) throw new Error(j.error || 'respuesta no válida');
     HIST = j.historial || []; INC = j.incidencias || []; SIL = j.silencio_hasta || null;
-    REGLAS = j.reglas || {}; VIG = j.vigilando || {};
+    REGLAS = j.reglas || {}; VIG = j.vigilando || {}; DIAS = j.dias || {};
+    PERMISO = j.permiso || 'control'; HORARIO = j.horario || null;
     return j.estado;
   }
   const pedirEstado = cfg => pedir(cfg);
@@ -519,6 +631,7 @@
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   document.getElementById('btn-ajustes').onclick = () => { cerrarHoja(); mostrarConfig(); };
+  document.getElementById('btn-buscar').onclick = () => { if (ESTADO) buscar(); };
   document.getElementById('btn-silencio').onclick = () => { if (leerCfg() && ESTADO) menuSilencio(); };
   if (leerCfg() && !leerBorrador()) { pintar(); refrescar(); } else { mostrarConfig(); }
   setInterval(refrescar, 15000);
