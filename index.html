@@ -222,9 +222,9 @@
 
   let enCurso = false;
   async function refrescar() {
+    if (enCurso || document.getElementById('form-config')) return;   // nunca borrar lo que se esta escribiendo
     const cfg = leerCfg();
     if (!cfg) { mostrarConfig(); return; }
-    if (enCurso || document.getElementById('form-config')) return;
     enCurso = true;
     try { ESTADO = await pedirEstado(cfg); ERROR = ''; }
     catch (e) { ERROR = String(e.message || e); }
