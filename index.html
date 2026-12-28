@@ -93,6 +93,53 @@
   .config button { flex: 1; border: 0; border-radius: 8px; padding: 11px; font-size: 15px; font-weight: 600; }
   .config .si { background: var(--acento); color: #fff; } .config .no { background: var(--tarjeta); color: var(--texto); }
   .config .error { color: var(--rojo); font-size: 13px; margin-top: 10px; min-height: 1em; }
+  .chips { display: flex; gap: 6px; margin: -2px 0 12px; }
+  .chip { flex: 1; background: var(--panel); border: 1px solid var(--borde); color: var(--tenue); border-radius: 8px;
+          padding: 7px 4px; font-size: 13px; font-weight: 600; text-align: center; }
+  .chip.on { background: var(--acento); border-color: var(--acento); color: #fff; }
+  .silencio { background: #3b2f0b; border: 1px solid #6b5212; color: #f0c35a; border-radius: 10px; padding: 9px 12px;
+              margin-bottom: 12px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .silencio button { background: none; border: 1px solid #6b5212; color: #f0c35a; border-radius: 7px; padding: 5px 9px; font-size: 13px; }
+  .celda, .atencion .fila { cursor: pointer; }
+  .grafico svg { width: 100%; height: auto; display: block; }
+  .leyenda { display: flex; gap: 14px; font-size: 12px; color: var(--tenue); margin-top: 6px; flex-wrap: wrap; }
+  .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .inc .fila { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 7px 0; border-top: 1px solid var(--borde); font-size: 14px; }
+  .inc .fila:first-of-type { border-top: 0; }
+  .inc .cuando { font-size: 12px; color: var(--tenue); grid-column: 1 / -1; }
+  .inc .dur { font-size: 12px; font-weight: 700; white-space: nowrap; }
+  #hoja { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: flex-end; z-index: 10; }
+  #hoja.abierta { display: flex; }
+  #hoja .panel { background: var(--panel); border-top: 1px solid var(--borde); border-radius: 16px 16px 0 0; width: 100%;
+                 padding: 16px 16px max(20px, env(safe-area-inset-bottom)); max-height: 80vh; overflow: auto; }
+  #hoja .asa { width: 40px; height: 5px; border-radius: 3px; background: var(--borde); margin: -6px auto 12px; }
+  #hoja h3 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+  #hoja .t { font-size: 26px; font-weight: 700; margin: 8px 0 2px; }
+  #hoja .sub { color: var(--tenue); font-size: 13px; margin-bottom: 10px; }
+  #hoja .lin { padding: 8px 0; border-top: 1px solid var(--borde); font-size: 15px; }
+  #hoja .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  #hoja .opciones button, #hoja .cerrar { border: 0; border-radius: 9px; padding: 12px; font-size: 15px; font-weight: 600;
+                 background: var(--tarjeta); color: var(--texto); }
+  #hoja .cerrar { width: 100%; margin-top: 14px; }
+  #hoja .opciones .si { background: var(--acento); color: #fff; grid-column: 1 / -1; }
+  .ajustes + .ajustes { margin-left: 6px; }
+  #hoja .seccion { font-size: 12px; font-weight: 700; color: var(--tenue); text-transform: uppercase; letter-spacing: .4px; margin: 16px 0 6px; }
+  #hoja .regla { display: flex; flex-wrap: wrap; gap: 6px; }
+  #hoja .regla button, #hoja .vigilar { border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); border-radius: 8px;
+                 padding: 8px 10px; font-size: 14px; }
+  #hoja .regla button.on { background: var(--acento); border-color: var(--acento); color: #fff; }
+  #hoja .vigilar { width: 100%; margin-top: 4px; font-weight: 600; }
+  #hoja .vigilar.on { border-color: var(--ok); color: var(--ok); }
+  #hoja .nota { font-size: 12px; color: var(--tenue); margin-top: 6px; }
+  #hoja .ficha { background: var(--bg); border: 1px solid var(--borde); border-radius: 10px; padding: 9px 10px; margin-top: 8px; font-size: 13px; }
+  #hoja .ficha b { display: block; font-size: 14px; margin-bottom: 3px; }
+  #hoja .ficha span { color: var(--tenue); }
+  .lista .fila.toca { cursor: pointer; }
+  .lista .fila.toca b::after { content: ' ›'; color: var(--tenue); font-weight: 400; }
+  .instalar { background: var(--panel); border: 1px solid var(--acento); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+              font-size: 14px; display: flex; gap: 10px; align-items: center; }
+  .instalar span { flex: 1; } .instalar button { border: 0; border-radius: 7px; padding: 7px 10px; font-size: 14px; font-weight: 600; }
+  .instalar .si { background: var(--acento); color: #fff; } .instalar .no { background: none; color: var(--tenue); padding: 7px 4px; }
   footer { text-align: center; font-size: 11px; color: var(--gris); margin-top: 6px; }
 </style>
 </head>
@@ -101,14 +148,18 @@
   <img class="logo" src="icon-192.png" alt="">
   <div><h1>Argos</h1><div class="sub">vigila PAX y VALDEL · solo lectura</div></div>
   <span class="entorno" id="entorno"></span>
+  <button class="ajustes" id="btn-silencio" aria-label="Silenciar avisos">🔔</button>
   <button class="ajustes" id="btn-ajustes" aria-label="Ajustes">⚙</button>
 </header>
 <div class="frescura" id="frescura"><span class="punto"></span><span id="frescura-txt">Cargando…</span></div>
 <main id="contenido"></main>
 <footer id="pie"></footer>
+<div id="hoja"><div class="panel" id="hoja-panel"></div></div>
 
 <script>
-  let ESTADO = null;
+  let ESTADO = null, HIST = [], INC = [], SIL = null, REGLAS = {}, VIG = {};
+  let SOLO_PROBLEMAS = false;
+  try { SOLO_PROBLEMAS = localStorage.getItem('argos-movil-solo') === '1'; } catch (e) {}
   const CFG_KEY = 'argos-movil';
   let ERROR = '';
   function leerCfg() { try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch (e) { return null; } }
@@ -116,10 +167,14 @@
   // Lo que se va escribiendo en la configuracion: el iPhone puede cerrar la pagina al cambiar de app
   // (para copiar la URL o la clave) y al volver se recupera.
   const BORRADOR_KEY = 'argos-movil-borrador';
-  function leerBorrador() { try { return JSON.parse(localStorage.getItem(BORRADOR_KEY) || 'null'); } catch (e) { return null; } }
+  function leerBorrador() {
+    try { const b = JSON.parse(localStorage.getItem(BORRADOR_KEY) || 'null'); return b && (b.url || b.clave) ? b : null; }
+    catch (e) { return null; }
+  }
+  let escrito = false;                     // solo se guarda borrador si de verdad se ha escrito algo
   function guardarBorrador() {
     const u = document.getElementById('c-url'), k = document.getElementById('c-clave');
-    if (!u || !k) return;
+    if (!u || !k || !escrito) return;
     try { localStorage.setItem(BORRADOR_KEY, JSON.stringify({ url: u.value, clave: k.value })); } catch (e) {}
   }
   function borrarBorrador() { try { localStorage.removeItem(BORRADOR_KEY); } catch (e) {} }
@@ -143,6 +198,157 @@
     t.textContent = (seg > 10 * 60 ? 'Sin datos nuevos desde las ' : 'Actualizado a las ') + hora + ' · hace ' + hace(seg);
   }
 
+  function horaCorta(ms) { return new Date(ms).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); }
+  function durTexto(ms) { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
+
+  // Tareas por hora (de las diferencias del contador "hechas hoy") y maquinas con problemas, ultimas 12 h
+  function grafico(hist) {
+    const ahora = Date.now(), H = 12, inicio = Math.floor((ahora - (H - 1) * 3600000) / 3600000) * 3600000;
+    const horas = Array.from({ length: H }, (_, i) => ({ t: inicio + i * 3600000, tareas: 0, prob: null }));
+    for (let i = 1; i < hist.length; i++) {
+      const a = hist[i - 1], b = hist[i];
+      if (b.t < inicio || a.h == null || b.h == null) continue;
+      const delta = b.h >= a.h ? b.h - a.h : b.h;              // a medianoche el contador vuelve a 0
+      const k = Math.floor((b.t - inicio) / 3600000);
+      if (k >= 0 && k < H) horas[k].tareas += delta;
+    }
+    hist.forEach(x => { const k = Math.floor((x.t - inicio) / 3600000);
+      if (k >= 0 && k < H) horas[k].prob = Math.max(horas[k].prob || 0, (x.p || 0) + (x.e || 0)); });
+    const W = 340, Ht = 130, abajo = 18, maxT = Math.max(1, ...horas.map(x => x.tareas)), maxP = Math.max(3, ...horas.map(x => x.prob || 0));
+    const ancho = W / H, alto = Ht - abajo - 8;
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + Ht + '" role="img" aria-label="Tareas por hora">';
+    horas.forEach((x, i) => {
+      const hgt = Math.round(x.tareas / maxT * alto), xx = i * ancho + 3;
+      svg += '<rect x="' + xx + '" y="' + (Ht - abajo - hgt) + '" width="' + (ancho - 6) + '" height="' + Math.max(hgt, x.tareas ? 1 : 0) + '" rx="2" fill="#0d9488"><title>' +
+             horaCorta(x.t) + ': ' + x.tareas + ' tareas</title></rect>';
+      if (i % 2 === (H - 1) % 2) svg += '<text x="' + (xx + (ancho - 6) / 2) + '" y="' + (Ht - 4) + '" font-size="9" fill="#8b9ab4" text-anchor="middle">' + new Date(x.t).getHours() + 'h</text>';
+    });
+    const pts = horas.map((x, i) => x.prob == null ? null : [i * ancho + ancho / 2, Ht - abajo - Math.round(x.prob / maxP * alto)]).filter(Boolean);
+    if (pts.length) {
+      svg += '<polyline points="' + pts.map(p => p.join(',')).join(' ') + '" fill="none" stroke="#e5534b" stroke-width="2" stroke-linejoin="round"/>';
+      pts.forEach(p => { svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.5" fill="#e5534b"/>'; });
+    }
+    svg += '</svg>';
+    const total = horas.reduce((s, x) => s + x.tareas, 0);
+    return '<div class="grafico">' + svg + '<div class="leyenda"><span><i style="background:#0d9488"></i>Tareas por hora (' +
+      total.toLocaleString('es-ES') + ' en 12 h)</span><span><i style="background:#e5534b"></i>Máquinas paradas o con error (máx. ' +
+      Math.max(0, ...horas.map(x => x.prob || 0)) + ')</span></div></div>';
+  }
+
+  function incidencias(inc, sp) {
+    const ahora = Date.now();
+    const lista = inc.slice().sort((a, b) => (!a.f) - (!b.f) || b.i - a.i).filter(x => !sp || !x.f).reverse();
+    if (!lista.length) return '<div class="todo-ok">✓ Ninguna abierta</div>';
+    return '<div class="inc">' + lista.slice(0, 20).map(x =>
+      '<div class="fila"><span style="color:' + (x.f ? 'var(--texto)' : 'var(--rojo)') + '">' + (x.f ? '' : '🔴 ') + esc(x.x) + '</span>' +
+      '<span class="dur" style="color:' + (x.f ? 'var(--tenue)' : 'var(--rojo)') + '">' + durTexto((x.f || ahora) - x.i) + '</span>' +
+      '<span class="cuando">' + horaCorta(x.i) + (x.f ? ' – ' + horaCorta(x.f) : ' · sigue en rojo') + '</span></div>').join('') + '</div>';
+  }
+
+  // Instalar como app: Android/Chrome ofrece el aviso (beforeinstallprompt); en iPhone hay que hacerlo a mano.
+  let avisoAndroid = null;
+  window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); avisoAndroid = ev; if (ESTADO) pintar(); });
+  window.addEventListener('appinstalled', () => { avisoAndroid = null; if (ESTADO) pintar(); });
+  const esApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+  function avisoInstalar() {
+    let oculto = false; try { oculto = localStorage.getItem('argos-movil-sin-aviso-instalar') === '1'; } catch (e) {}
+    if (esApp() || oculto) return '';
+    if (avisoAndroid) return '<div class="instalar"><span>Instala Argos como una app en este móvil</span>' +
+      '<button class="si" data-instalar="1">Instalar</button><button class="no" data-no-instalar="1">✕</button></div>';
+    if (esIOS()) return '<div class="instalar"><span>Para tenerla como app: <b>Compartir</b> → <b>Añadir a pantalla de inicio</b></span>' +
+      '<button class="no" data-no-instalar="1">✕</button></div>';
+    return '';
+  }
+  async function instalarApp() { if (!avisoAndroid) return; avisoAndroid.prompt(); try { await avisoAndroid.userChoice; } catch (e) {} avisoAndroid = null; pintar(); }
+
+  function abrirHoja(html) {
+    document.getElementById('hoja-panel').innerHTML = '<div class="asa"></div>' + html + '<button class="cerrar" data-cerrar="1">Cerrar</button>';
+    document.getElementById('hoja').classList.add('abierta');
+  }
+  function cerrarHoja() { document.getElementById('hoja').classList.remove('abierta'); }
+
+  function detalleMaquina(nombre) {
+    let m = null, g = null;
+    (ESTADO && ESTADO.grupos || []).forEach(gr => (gr.maquinas || []).forEach(x => { if (x.n === nombre) { m = x; g = gr.nombre; } }));
+    if (!m) return;
+    const color = m.pillc || col(m.color);
+    abrirHoja('<h3>' + esc(m.n) + ' <span class="etq" style="background:' + color + (m.pill && m.pill.indexOf('MIN') > 0 && color === '#d29922' ? ';color:#1b1f24' : '') + '">' + esc(m.pill || '') + '</span></h3>' +
+      '<div class="t mono" style="color:' + color + '">' + esc(m.tiempo || '') + '</div>' +
+      '<div class="sub">' + esc(m.sub || '') + ' · ' + esc(g || '') + (m.id && m.id !== m.n ? ' · ' + esc(m.id) : '') + '</div>' +
+      (m.det || []).map(l => '<div class="lin">' + esc(l) + '</div>').join('') +
+      (!(m.det || []).length ? '<div class="lin" style="color:var(--tenue)">Sin más detalle</div>' : '') +
+      opcionesMaquina(m));
+  }
+
+  function opcionesMaquina(m) {
+    const id = m.id || m.n, r = REGLAS[id] || { modo: 'normal' }, v = VIG[id];
+    const boton = (txt, modo, min) => '<button class="' + ((r.modo === modo && (!min || r.minutos === min)) ? 'on' : '') +
+      '" data-regla="' + esc(id) + '" data-modo="' + modo + '"' + (min ? ' data-min="' + min + '"' : '') + '>' + txt + '</button>';
+    return '<div class="seccion">Avisos de esta máquina</div><div class="regla">' +
+      boton('Normal', 'normal') + boton('Nunca', 'nunca') + [5, 10, 15, 20, 30].map(x => boton('A los ' + x + ' min', 'minutos', x)).join('') + '</div>' +
+      '<div class="nota">' + (r.modo === 'nunca' ? 'Esta máquina no manda avisos.' : r.modo === 'minutos' ?
+        'Avisa cuando lleve ' + r.minutos + ' min sin avanzar, aunque el resto avise más tarde.' :
+        'Avisa como el resto (desde el nivel elegido en Argos).') + '</div>' +
+      (m.pill && m.pill !== 'OK' ? '<button class="vigilar' + (v ? ' on' : '') + '" data-vigilar="' + esc(id) + '" data-nombre="' + esc(m.n) + '">' +
+        (v ? '✓ Te avisaré cuando vuelva a avanzar (desde las ' + horaCorta(v.desde) + ') · Quitar' : '🔔 Avísame cuando se recupere') + '</button>' +
+        '<div class="nota">Llega aunque tengas los avisos silenciados.</div>' : '') +
+      '<div class="error" id="maq-error" style="color:var(--rojo);font-size:13px;margin-top:8px"></div>';
+  }
+
+  async function accionMaquina(extra, nombre) {
+    const cfg = leerCfg(); if (!cfg) return;
+    try { ESTADO = await pedir(cfg, extra); ERROR = ''; pintar(); detalleMaquina(nombre); }
+    catch (e) { const err = document.getElementById('maq-error'); if (err) err.textContent = 'No se ha podido: ' + (e.message || e); }
+  }
+
+  function detalleComprobacion(i) {
+    const c = (ESTADO.comprobaciones || [])[i]; if (!c || !c.detalle) return;
+    const d = c.detalle, cols = d.columnas || [];
+    abrirHoja('<h3>' + esc(c.nombre) + ' <span class="etq" style="background:' + col(c.color) + '">' + esc(c.valor) + '</span></h3>' +
+      (d.descripcion ? '<div class="sub" style="margin-top:6px">' + esc(d.descripcion) + '</div>' : '') +
+      (d.filas || []).map(f => '<div class="ficha"><b>' + esc(f.slice(0, 2).filter(Boolean).join(' · ')) + '</b>' +
+        cols.slice(2).map((nombre, k) => f[k + 2] ? '<div><span>' + esc(nombre) + ':</span> ' + esc(f[k + 2]) + '</div>' : '').join('') + '</div>').join('') +
+      (d.total > (d.filas || []).length ? '<div class="nota">Se ven ' + d.filas.length + ' de ' + d.total + '. El resto, en Argos.</div>' : ''));
+  }
+
+  function menuSilencio() {
+    const activo = SIL && SIL > Date.now();
+    abrirHoja('<h3>' + (activo ? '🔕 Avisos silenciados' : '🔔 Silenciar avisos') + '</h3>' +
+      '<div class="sub" style="margin-top:6px">' + (activo ? 'Hasta las ' + horaCorta(SIL) + '. Los avisos de Google Chat no llegan; ' +
+        'al terminar te llega uno con lo que siga en rojo.' : 'Deja de recibir avisos en Google Chat un rato (los resúmenes diarios siguen llegando). ' +
+        'Al terminar te llega uno con lo que siga en rojo.') + '</div>' +
+      '<div class="opciones">' + [30, 60, 120, 240].map(m => '<button data-silenciar="' + m + '">' + (m < 60 ? m + ' min' : m / 60 + ' h') + '</button>').join('') +
+      (activo ? '<button class="si" data-accion="reactivar">Reactivar ahora</button>' : '') + '</div>' +
+      '<div class="error" id="sil-error" style="color:var(--rojo);font-size:13px;margin-top:10px"></div>');
+  }
+
+  async function accionSilencio(extra) {
+    const cfg = leerCfg(); if (!cfg) return;
+    const err = document.getElementById('sil-error');
+    try { ESTADO = await pedir(cfg, extra); ERROR = ''; cerrarHoja(); pintar(); }
+    catch (e) { if (err) err.textContent = 'No se ha podido: ' + (e.message || e); else alert('No se ha podido: ' + (e.message || e)); }
+  }
+
+  document.addEventListener('click', ev => {
+    const t = ev.target;
+    const maq = t.closest('[data-maq]'); if (maq) { detalleMaquina(maq.getAttribute('data-maq')); return; }
+    const toca = t.closest('[data-toca]'); if (toca) { const v = toca.getAttribute('data-toca'); if (v.indexOf('comp:') === 0) detalleComprobacion(+v.slice(5)); return; }
+    const regla = t.closest('[data-regla]');
+    if (regla) { const nombre = document.querySelector('#hoja h3').firstChild.textContent.trim();
+      accionMaquina({ accion: 'regla', maquina: regla.getAttribute('data-regla'), modo: regla.getAttribute('data-modo'), minutos: regla.getAttribute('data-min') || '' }, nombre); return; }
+    const vig = t.closest('[data-vigilar]');
+    if (vig) { const id = vig.getAttribute('data-vigilar'), nombre = vig.getAttribute('data-nombre');
+      accionMaquina({ accion: VIG[id] ? 'no_vigilar' : 'vigilar', maquina: id, nombre: nombre }, nombre); return; }
+    if (t.closest('[data-instalar]')) { instalarApp(); return; }
+    if (t.closest('[data-no-instalar]')) { try { localStorage.setItem('argos-movil-sin-aviso-instalar', '1'); } catch (e) {} pintar(); return; }
+    const solo = t.closest('[data-solo]');
+    if (solo) { SOLO_PROBLEMAS = solo.getAttribute('data-solo') === '1'; try { localStorage.setItem('argos-movil-solo', SOLO_PROBLEMAS ? '1' : '0'); } catch (e) {} pintar(); return; }
+    const sil = t.closest('[data-silenciar]'); if (sil) { accionSilencio({ accion: 'silenciar', minutos: sil.getAttribute('data-silenciar') }); return; }
+    if (t.closest('[data-accion="reactivar"]')) { accionSilencio({ accion: 'reactivar' }); return; }
+    if (t.closest('[data-cerrar]') || t.id === 'hoja') cerrarHoja();
+  });
+
   function caja(titulo, sub, cuerpo, clase) {
     return '<section class="caja ' + (clase || '') + '"><h2>' + esc(titulo) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</h2>' + cuerpo + '</section>';
   }
@@ -156,9 +362,17 @@
       return;
     }
     const E = ESTADO;
+    const SP = SOLO_PROBLEMAS;
+    const esOk = c => !c || c === 'ok' || c === '#2ea043' || c === '#7ee2a0';
     document.getElementById('entorno').textContent = E.entorno || '';
+    document.getElementById('btn-silencio').textContent = SIL && SIL > Date.now() ? '🔕' : '🔔';
     document.getElementById('pie').textContent = 'Argos ' + (E.version || '') + ' · se refresca solo cada 15 s';
-    let h = '';
+    let h = avisoInstalar() + '<div class="chips"><button class="chip' + (SP ? '' : ' on') + '" data-solo="0">Todo</button>' +
+            '<button class="chip' + (SP ? ' on' : '') + '" data-solo="1">Solo problemas</button></div>';
+    if (SIL && SIL > Date.now()) {
+      h += '<div class="silencio"><span>🔕 Avisos silenciados hasta las ' + horaCorta(SIL) + '</span>' +
+           '<button data-accion="reactivar">Reactivar</button></div>';
+    }
 
     // STOP activos (como el aviso rojo de Argos)
     (E.stop || []).filter(s => s.activo).forEach(s => {
@@ -184,17 +398,23 @@
     const at = E.atencion || [];
     h += caja('Requieren atención', at.length ? at.length + ' máquina' + (at.length > 1 ? 's' : '') : '',
       '<div class="atencion">' + (at.length ? at.map(a =>
-        '<div class="fila"><span class="nom"><span class="bola" style="background:' + col(a.color) + '"></span>' + esc(a.maquina) + '</span>' +
+        '<div class="fila" data-maq="' + esc(a.maquina) + '"><span class="nom"><span class="bola" style="background:' + col(a.color) + '"></span>' + esc(a.maquina) + '</span>' +
         '<span class="etq" style="background:' + col(a.color) + (a.color === '#d29922' ? ';color:#1b1f24' : '') + '">' + esc(a.estado) + '</span>' +
         '<span class="t mono" style="color:' + col(a.color) + '">' + esc(a.tiempo || '') + '</span>' +
         (a.detalle ? '<span class="det">' + esc(a.detalle) + '</span>' : '') + '</div>').join('')
         : '<div class="todo-ok">✓ Todas las máquinas avanzan con normalidad</div>') +
       (E.atencion_mas ? '<div class="det" style="color:var(--tenue);font-size:12px;padding-top:6px">… y ' + E.atencion_mas + ' más</div>' : '') + '</div>');
 
+    // grafico de las ultimas horas e incidencias
+    if (!SP && HIST.length > 1) h += caja('Últimas 12 horas', 'tareas por hora', grafico(HIST));
+    if (INC.length) h += caja('Incidencias (24 h)', INC.filter(x => !x.f).length ? INC.filter(x => !x.f).length + ' abiertas' : 'todas cerradas', incidencias(INC, SP));
+
     // mapas por familia
     (E.grupos || []).forEach(g => {
-      h += caja(g.nombre, g.resumen, '<div class="mapa">' + (g.maquinas || []).map(m =>
-        '<div class="celda" style="background:' + (m.fondo || 'var(--tarjeta)') + ';color:' + (m.texto || col(m.color)) +
+      const lista = (g.maquinas || []).filter(m => !SP || (m.pill && m.pill !== 'OK'));
+      if (SP && !lista.length) { h += caja(g.nombre, g.resumen, '<div class="todo-ok">✓ Todas avanzan</div>'); return; }
+      h += caja(g.nombre, g.resumen, '<div class="mapa">' + lista.map(m =>
+        '<div class="celda" data-maq="' + esc(m.n) + '" style="background:' + (m.fondo || 'var(--tarjeta)') + ';color:' + (m.texto || col(m.color)) +
         ';border-color:' + col(m.color) + '"><div class="n">' + esc(m.n) + '</div><div class="t mono">' + esc(m.t || '–') + '</div></div>').join('') + '</div>');
     });
 
@@ -202,33 +422,39 @@
     if ((E.servicios || []).length) {
       const granjas = E.servicios[0].granjas.map(x => x.g);
       let w = '<div class="ws"><span class="cab"></span>' + granjas.map(g => '<span class="cab">' + esc(g) + '</span>').join('');
-      E.servicios.forEach(s => {
+      const srv = E.servicios.filter(s => !SP || s.granjas.some(x => x.estado !== 'ok'));
+      if (SP && !srv.length) w = '';
+      srv.forEach(s => {
         w += '<span>' + esc(s.servicio) + '</span>' + s.granjas.map(x =>
           '<span class="g"><span class="b" style="background:' + col(x.estado === 'error' ? 'rojo' : x.estado) + '"></span>' +
           '<span class="mono">' + esc(x.hora || '—') + '</span></span>').join('');
       });
-      h += caja('Servicios WS', '', w + '</div>');
+      if (w) h += caja('Servicios WS', '', w + '</div>');
     }
 
     // listas: EVF, STOP, comprobaciones, tareas
-    const lista = (titulo, filas) => !filas || !filas.length ? '' : caja(titulo, '', '<div class="lista">' + filas.map(f =>
-      '<div class="fila"><span>' + esc(f.nombre) + '</span><b style="color:' + (f.color ? col(f.color) : 'var(--tenue)') + '">' + esc(f.valor) + '</b></div>').join('') + '</div>');
+    const lista = (titulo, filas) => { filas = (filas || []).filter(f => !SP || !esOk(f.color)); return !filas.length ? '' : caja(titulo, '', '<div class="lista">' + filas.map(f =>
+      '<div class="fila' + (f.toca ? ' toca" data-toca="' + esc(f.toca) : '') + '"><span>' + esc(f.nombre) + '</span><b style="color:' + (f.color ? col(f.color) : 'var(--tenue)') + '">' + esc(f.valor) + '</b></div>').join('') + '</div>'); };
     h += lista('Encargos EVF', E.evf);
     h += lista('STOP', (E.stop || []).map(s => ({ nombre: s.nombre, valor: s.activo === null ? 'no se puede comprobar' : s.activo ? 'ACTIVO' : 'no activo',
                                                   color: s.activo === null ? 'aviso' : s.activo ? (s.nivel === 'aviso' ? 'aviso' : 'rojo') : 'ok' }))
                      .concat(E.tareas_stop != null ? [{ nombre: 'Tareas con STOP (30 días)', valor: E.tareas_stop, color: E.tareas_stop ? 'aviso' : 'ok' }] : []));
-    h += lista('Comprobaciones', E.comprobaciones);
-    h += lista('Tareas activas', E.tareas);
+    h += lista('Comprobaciones', (E.comprobaciones || []).map((c, i) => Object.assign({}, c, c.detalle ? { toca: 'comp:' + i } : {})));
+    if (!SP) h += lista('Tareas activas', E.tareas);
     c.innerHTML = h;
   }
 
-  async function pedirEstado(cfg) {
-    const url = cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(cfg.clave) + '&t=' + Date.now();
+  async function pedir(cfg, extra) {
+    let url = cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(cfg.clave) + '&t=' + Date.now();
+    Object.keys(extra || {}).forEach(k => { url += '&' + k + '=' + encodeURIComponent(extra[k]); });
     const r = await fetch(url, { cache: 'no-store', redirect: 'follow' });
     const j = await r.json();
     if (!j.ok) throw new Error(j.error || 'respuesta no válida');
+    HIST = j.historial || []; INC = j.incidencias || []; SIL = j.silencio_hasta || null;
+    REGLAS = j.reglas || {}; VIG = j.vigilando || {};
     return j.estado;
   }
+  const pedirEstado = cfg => pedir(cfg);
 
   let enCurso = false;
   async function refrescar() {
@@ -254,7 +480,7 @@
     document.getElementById('contenido').innerHTML =
       '<form class="config" id="form-config" autocomplete="off">' +
       '<h2>Conectar con Argos</h2>' +
-      '<p>Se guarda solo en este iPhone. Los dos datos salen de tu programa de Google (script.google.com).</p>' +
+      '<p>Se guarda solo en este móvil. Los dos datos salen de tu programa de Google (script.google.com).</p>' +
       '<label for="c-url">URL de la implementación "Argos (envio)"</label>' +
       '<input id="c-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(cfg.url) + '" autocapitalize="off" autocorrect="off" spellcheck="false">' +
       '<label for="c-clave">Clave de lectura</label>' +
@@ -262,10 +488,11 @@
       '<div class="error" id="c-error">' + esc(mensaje || '') + '</div>' +
       '<div class="botones">' + (leerCfg() ? '<button type="button" class="no" id="c-cancelar">Cancelar</button>' : '') +
       '<button type="submit" class="si" id="c-guardar">Conectar</button></div>' +
-      (leerCfg() ? '<div class="botones"><button type="button" class="no" id="c-olvidar">Olvidar en este iPhone</button></div>' : '') +
+      (leerCfg() ? '<div class="botones"><button type="button" class="no" id="c-olvidar">Olvidar en este móvil</button></div>' : '') +
       '</form>';
     const f = document.getElementById('form-config');
-    f.addEventListener('input', guardarBorrador);
+    escrito = false;
+    f.addEventListener('input', () => { escrito = true; guardarBorrador(); });
     document.addEventListener('visibilitychange', guardarBorrador);
     window.addEventListener('pagehide', guardarBorrador);
     f.addEventListener('submit', async ev => {
@@ -282,7 +509,7 @@
         err.textContent = 'No se ha podido conectar: ' + (e.message || e);
         return;
       }
-      if (!guardarCfg(nueva)) { err.textContent = 'Este iPhone no deja guardar los datos (¿modo privado?)'; return; }
+      if (!guardarCfg(nueva)) { err.textContent = 'Este móvil no deja guardar los datos (¿modo privado?)'; return; }
       borrarBorrador();
       ERROR = ''; pintar();
     });
@@ -290,7 +517,9 @@
     const o = document.getElementById('c-olvidar'); if (o) o.onclick = () => { try { localStorage.removeItem(CFG_KEY); } catch (e) {} borrarBorrador(); ESTADO = null; mostrarConfig(); };
   }
 
-  document.getElementById('btn-ajustes').onclick = () => mostrarConfig();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  document.getElementById('btn-ajustes').onclick = () => { cerrarHoja(); mostrarConfig(); };
+  document.getElementById('btn-silencio').onclick = () => { if (leerCfg() && ESTADO) menuSilencio(); };
   if (leerCfg() && !leerBorrador()) { pintar(); refrescar(); } else { mostrarConfig(); }
   setInterval(refrescar, 15000);
   setInterval(() => { if (!document.getElementById('form-config') && !ERROR) pintarFrescura(); }, 1000);
